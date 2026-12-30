@@ -1,4 +1,4 @@
-# Room
+# Room Live Wallpaper
 
 A small live wallpaper for Mac. Soft colours and moving lines that follow your mouse.
 
@@ -6,7 +6,7 @@ A small live wallpaper for Mac. Soft colours and moving lines that follow your m
 
 ## Install
 
-1. Download [Room.pkg](https://github.com/ksisodiya90/room/raw/main/Room.pkg) (under 400 KB) and open it.
+1. Download [Room.pkg](https://github.com/ksisodiya90/room-live-wallpaper/raw/main/Room.pkg) (under 400 KB) and open it.
 2. macOS will block it the first time, because it is not signed with a paid Apple account. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
 Needs macOS 14 or later and an Apple chip (M1 or newer).
@@ -27,8 +27,12 @@ To remove Room, choose **More > Turn off wallpaper**, then delete it from Applic
 Needs Apple's command line tools (`xcode-select --install`).
 
 ```bash
-zsh build.sh      # makes Room.app
-zsh installer.sh  # makes Room.app and Room.pkg
+zsh build.sh      # makes the app
+zsh installer.sh  # makes the app and Room.pkg
 ```
 
 All the code is in `Room.swift`. `icon.swift` draws the icon.
+
+## Licence
+
+[MIT](LICENSE)

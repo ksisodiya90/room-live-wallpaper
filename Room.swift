@@ -518,7 +518,7 @@ struct Panel: View {
     VStack(spacing: 14) {
       VStack(spacing: 2) {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 60, height: 60).accessibilityHidden(true)
-        Text("Room").font(.headline)
+        Text("Room Live Wallpaper").font(.headline)
         Text("\(patterns.first { $0.shape == s.pattern }?.name ?? "") · \(s.mood < own ? moods[s.mood].name : "My colour")").font(.caption).foregroundStyle(.secondary)
       }
       Picker("Settings", selection: $s.tab) { Text("Colour").tag(0); Text("Lines").tag(1); Text("Patterns").tag(2); Text("More").tag(3) }.pickerStyle(.segmented).labelsHidden()
@@ -569,7 +569,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if panel == nil {
       let host = NSHostingController(rootView: Panel()); host.sizingOptions = []  // or the hidden title bar adds an empty strip
       let w = NSWindow(contentViewController: host)
-      w.title = "Room"; w.styleMask = [.titled, .closable, .fullSizeContentView]; w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.isMovableByWindowBackground = true; w.isReleasedWhenClosed = false; w.animationBehavior = .none
+      w.title = "Room Live Wallpaper"; w.styleMask = [.titled, .closable, .fullSizeContentView]; w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.isMovableByWindowBackground = true; w.isReleasedWhenClosed = false; w.animationBehavior = .none
       w.setContentSize(NSHostingView(rootView: Panel()).fittingSize); w.center(); panel = w
     }
     NSApp.activate(ignoringOtherApps: true); panel?.makeKeyAndOrderFront(nil)
