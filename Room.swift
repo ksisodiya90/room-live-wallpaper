@@ -516,25 +516,29 @@ struct Panel: View {
   }
   var body: some View {
     VStack(spacing: 14) {
-      VStack(spacing: 2) {
-        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 60, height: 60).accessibilityHidden(true)
-        Text("Room Live Wallpaper").font(.headline)
-        Text("\(patterns.first { $0.shape == s.pattern }?.name ?? "") · \(s.mood < own ? moods[s.mood].name : "My colour")").font(.caption).foregroundStyle(.secondary)
+      HStack(spacing: 9) {
+        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 0) {
+          Text("Room Live Wallpaper").font(.headline)
+          Text("\(patterns.first { $0.shape == s.pattern }?.name ?? "") · \(s.mood < own ? moods[s.mood].name : "My colour")").font(.caption).foregroundStyle(.secondary)
+        }
+        Spacer()
       }
       Picker("Settings", selection: $s.tab) { Text("Colour").tag(0); Text("Lines").tag(1); Text("Patterns").tag(2); Text("More").tag(3) }.pickerStyle(.segmented).labelsHidden()
       Group { switch s.tab { case 0: colourTab; case 1: lineTab; case 2: patternTab; default: moreTab } }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }.padding(16).frame(width: 320, height: 630).ignoresSafeArea()
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }.padding(16).frame(width: 320).fixedSize()
   }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
-  var walls: [(NSWindow, Painter)] = [], panel: NSWindow?, status: NSStatusItem?
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+  var walls: [(NSWindow, Painter)] = [], status: NSStatusItem?
+  let popover = NSPopover()
 
   func applicationDidFinishLaunching(_ n: Notification) {
     status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     status?.button?.image = NSImage(systemSymbolName: "water.waves", accessibilityDescription: "Room wallpaper settings")
-    status?.button?.target = self; status?.button?.action = #selector(showPanel)
+    status?.button?.target = self; status?.button?.action = #selector(togglePanel)
     NotificationCenter.default.addObserver(self, selector: #selector(rebuild), name: NSApplication.didChangeScreenParametersNotification, object: nil)
     // Mouse clicks only: this needs no permission, and only the place of the last click is used.
     NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { _ in
@@ -542,7 +546,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Room.shared.click = NSEvent.mouseLocation; Room.shared.clicked = CACurrentMediaTime()
     }
     rebuild(); lockPicture.start()
-    if !UserDefaults.standard.bool(forKey: "seen") { UserDefaults.standard.set(true, forKey: "seen"); showPanel() }
+    if !UserDefaults.standard.bool(forKey: "seen") { UserDefaults.standard.set(true, forKey: "seen"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.showPanel() } }  // the icon needs a moment to get its place
   }
   func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { showPanel(); return false }
 
@@ -564,16 +568,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     if lockPicture.watch != nil { lockPicture.draw() }
   }
-  @objc func showPanel() {
+  @objc func togglePanel() { if popover.isShown { popover.close() } else { showPanel() } }
+  /// The settings drop down from the icon in the menu bar.
+  func showPanel() {
+    guard let icon = status?.button, !popover.isShown else { return }
     Settings.shared.login = SMAppService.mainApp.status == .enabled  // it can also be changed in System Settings
-    if panel == nil {
-      let host = NSHostingController(rootView: Panel()); host.sizingOptions = []  // or the hidden title bar adds an empty strip
-      let w = NSWindow(contentViewController: host)
-      w.title = "Room Live Wallpaper"; w.styleMask = [.titled, .closable, .fullSizeContentView]; w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.isMovableByWindowBackground = true; w.isReleasedWhenClosed = false; w.animationBehavior = .none
-      w.setContentSize(NSHostingView(rootView: Panel()).fittingSize); w.center(); panel = w
+    if popover.contentViewController == nil {
+      let host = NSHostingController(rootView: Panel()); host.sizingOptions = .preferredContentSize  // as tall as the tab needs
+      popover.contentViewController = host; popover.behavior = .transient; popover.delegate = self
     }
-    NSApp.activate(ignoringOtherApps: true); panel?.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
+    popover.show(relativeTo: icon.bounds, of: icon, preferredEdge: .minY)
+    popover.contentViewController?.view.window?.makeKey()
+    DispatchQueue.main.async { icon.highlight(self.popover.isShown) }
   }
+  var picking: Bool { NSColorPanel.sharedColorPanelExists && NSColorPanel.shared.isVisible }
+  /// Apple's colour picker is a window of its own, so clicks in it must not close the settings.
+  func popoverShouldClose(_ p: NSPopover) -> Bool { !picking }
+  func popoverDidClose(_ n: Notification) { status?.button?.highlight(false); if picking { NSColorPanel.shared.close() } }
+  func applicationDidResignActive(_ n: Notification) { popover.close() }
 }
 
 /// `Room --shots folder` draws the settings window, every colour, and the mouse in two places, to PNG files and quits.
