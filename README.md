@@ -15,12 +15,13 @@ Needs macOS 14 or later and an Apple chip (M1 or newer).
 
 Click the waves icon in the menu bar.
 
-- **Colour:** 15 rooms or your own, dark or bright
-- **Lines:** colour, brightness, thickness, amount, speed and mouse effect
-- **Patterns:** 13 to pick from, such as circles, bubbles, stars, rain and fireflies
-- **More:** click ripples, matching lock screen picture, battery saving, open at login
+- **Pattern:** 12 to pick from, such as lines, circles, stars, fireflies and bubbles, with sliders for thickness, amount, speed and mouse effect
+- **Colour:** 15 rooms or your own, dark, bright or the same as your Mac, and the colour of the lines
+- **More:** 30, 60 or 120 (ProMotion) frames a second, matching lock screen picture, battery saving, click ripples, open at login
 
-To remove Room, choose **More > Turn off wallpaper**, then delete it from Applications.
+Room rests at 30 frames a second, slows down when windows cover most of the desktop, and stops when they cover all of it.
+
+To remove Room, choose **More > Quit Room**, then delete it from Applications.
 
 ## Build it yourself
 

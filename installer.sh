@@ -19,7 +19,7 @@ chmod +x "$T/scripts/postinstall"
 pkgbuild --analyze --root "$T/root" "$T/parts.plist" >/dev/null
 plutil -replace 0.BundleIsRelocatable -bool NO "$T/parts.plist"
 pkgbuild --root "$T/root" --component-plist "$T/parts.plist" --scripts "$T/scripts" --install-location /Applications \
-  --identifier dev.pages.karan2026.room-live-wallpaper --version 1.3 --min-os-version 14.0 --compression latest "$T/app.pkg" >/dev/null
+  --identifier dev.pages.karan2026.room-live-wallpaper --version 1.4 --min-os-version 14.0 --compression latest "$T/app.pkg" >/dev/null
 cat > "$T/dist.xml" <<'P'
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
